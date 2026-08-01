@@ -51,6 +51,10 @@ export function createApp() {
         res.json({ status: 'ok' });
     });
 
+    app.get('/', (req, res) => {
+        res.json({ service: 'Classic Filter Coffee contact API', health: '/api/health', contact: '/api/contact' });
+    });
+
     app.post('/api/contact', async (req, res) => {
         const ip = getClientIp(req);
         if (isRateLimited(ip)) {
@@ -95,6 +99,10 @@ export function createApp() {
         }
 
         res.status(200).json({ ok: true, ...result });
+    });
+
+    app.use((req, res) => {
+        res.status(404).json({ error: 'Not found.' });
     });
 
     app.use((err, req, res, next) => {
