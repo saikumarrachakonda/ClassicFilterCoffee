@@ -446,6 +446,12 @@ footer p {
     font-size: 0.85rem;
 }
 
+.visit-count {
+    color: #a8907d;
+    font-size: 0.75rem;
+    margin-top: 4px;
+}
+
 /* Scroll Reveal */
 .menu-item,
 .about-content,

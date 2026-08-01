@@ -1,5 +1,20 @@
 const contactForm = document.getElementById('contactForm');
 const API_URL = 'https://classic-filter-coffee.vercel.app/api/contact';
+const VISITS_URL = 'https://classic-filter-coffee.vercel.app/api/visits';
+
+async function loadVisitCount() {
+    const el = document.getElementById('visitCount');
+    try {
+        const response = await fetch(VISITS_URL, { cache: 'no-store' });
+        if (!response.ok) throw new Error();
+        const data = await response.json();
+        if (data && typeof data.count === 'number') el.textContent = data.count.toLocaleString();
+    } catch {
+        el.textContent = '';
+    }
+}
+
+loadVisitCount();
 
 function showToast(message) {
     const existing = document.querySelector('.toast');

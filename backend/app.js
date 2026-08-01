@@ -1,8 +1,13 @@
 import express from 'express';
 import cors from 'cors';
 import nodemailer from 'nodemailer';
+import { Redis } from '@upstash/redis';
 
 const app = express();
+
+const redis = process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN
+    ? Redis.fromEnv()
+    : null;
 
 app.use(cors({ origin: process.env.CORS_ORIGIN || '*' }));
 app.use(express.json());
@@ -52,6 +57,19 @@ app.get('/', (req, res) => {
 
 app.get('/api/health', (req, res) => {
     res.json({ status: 'ok' });
+});
+
+app.get('/api/visits', async (req, res) => {
+    if (!redis) {
+        return res.json({ count: 0, dev: true });
+    }
+    try {
+        const count = await redis.incr('site:visits');
+        res.json({ count });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Failed to read visit count.' });
+    }
 });
 
 app.post('/api/contact', async (req, res) => {
