@@ -1,5 +1,5 @@
 const contactForm = document.getElementById('contactForm');
-const API_URL = 'https://your-backend-url.com/api/contact';
+const API_URL = 'https://classic-filter-coffee.vercel.app/api/contact';
 
 function showToast(message) {
     const existing = document.querySelector('.toast');
