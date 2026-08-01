@@ -1,4 +1,5 @@
 const contactForm = document.getElementById('contactForm');
+const API_URL = 'https://your-backend-url.com/api/contact';
 
 function showToast(message) {
     const existing = document.querySelector('.toast');
@@ -17,13 +18,36 @@ function showToast(message) {
 contactForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const submitBtn = contactForm.querySelector('.btn-primary');
+    const formData = new FormData(contactForm);
+
     submitBtn.disabled = true;
     submitBtn.textContent = 'Sending...';
-    await new Promise((resolve) => setTimeout(resolve, 1200));
-    showToast('Thank you! We\'ll get back to you soon.');
-    contactForm.reset();
-    submitBtn.disabled = false;
-    submitBtn.textContent = 'Send Message';
+
+    try {
+        const response = await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                name: formData.get('name'),
+                email: formData.get('email'),
+                subject: formData.get('subject'),
+                message: formData.get('message')
+            })
+        });
+
+        if (!response.ok) {
+            const data = await response.json().catch(() => ({}));
+            throw new Error(data.error || 'Failed to send your message.');
+        }
+
+        showToast('Thank you! We\'ll get back to you soon.');
+        contactForm.reset();
+    } catch (err) {
+        showToast(err.message || 'Something went wrong. Please try again.');
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Send Message';
+    }
 });
 
 document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
